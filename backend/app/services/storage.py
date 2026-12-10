@@ -7,9 +7,12 @@ from pathlib import Path
 from typing import Protocol
 
 import httpx
+from sqlalchemy import delete, select
 
 from app.core.config import BACKEND, get_settings
+from app.core.db import SessionLocal
 from app.core.errors import NotFound, ProviderError
+from app.models import StoredImage
 
 log = logging.getLogger(__name__)
 
@@ -43,6 +46,27 @@ class LocalStorage:
 
     def delete(self, key: str) -> None:
         self._path(key).unlink(missing_ok=True)
+
+
+class DatabaseStorage:
+    """Keeps images next to the rest of the data. Simple and private; suits small sites."""
+
+    def put(self, key: str, data: bytes) -> None:
+        with SessionLocal() as db:
+            db.add(StoredImage(key=key, data=data))
+            db.commit()
+
+    def get(self, key: str) -> bytes:
+        with SessionLocal() as db:
+            data = db.scalar(select(StoredImage.data).where(StoredImage.key == key))
+        if data is None:
+            raise NotFound("This image is no longer stored.")
+        return data
+
+    def delete(self, key: str) -> None:
+        with SessionLocal() as db:
+            db.execute(delete(StoredImage).where(StoredImage.key == key))
+            db.commit()
 
 
 class CloudinaryStorage:
@@ -105,7 +129,12 @@ def get_storage() -> Storage:
     global _storage
     if _storage is None:
         s = get_settings()
-        _storage = CloudinaryStorage() if s.storage_backend == "cloudinary" else LocalStorage(s.local_storage_dir)
+        if s.storage_backend == "cloudinary":
+            _storage = CloudinaryStorage()
+        elif s.storage_backend == "database":
+            _storage = DatabaseStorage()
+        else:
+            _storage = LocalStorage(s.local_storage_dir)
     return _storage
 
 

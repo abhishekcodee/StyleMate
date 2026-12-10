@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -8,7 +9,7 @@ BACKEND = Path(__file__).resolve().parents[2]  # settings and local files do not
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=BACKEND / ".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=BACKEND / ".env", extra="ignore", hide_input_in_errors=True)  # keeps secrets out of logs
 
     environment: str = "development"
     database_url: str = "postgresql+psycopg://stylemate:stylemate@localhost:5433/stylemate"
@@ -27,7 +28,7 @@ class Settings(BaseSettings):
     fal_tryon_model: str = "fal-ai/fashn/tryon/v1.6"
     fal_image_model: str = "fal-ai/flux/dev"
 
-    storage_backend: str = "local"
+    storage_backend: Literal["local", "database", "cloudinary"] = "local"
     local_storage_dir: str = "./var/private"
     cloudinary_cloud_name: str = ""
     cloudinary_api_key: str = ""
@@ -58,10 +59,14 @@ class Settings(BaseSettings):
     def check_secrets(self):
         if len(self.jwt_secret) < 32:
             raise ValueError("JWT_SECRET must be set to a random string of at least 32 characters")
+        if not self.database_url or (self.is_production and "@localhost" in self.database_url):
+            raise ValueError("DATABASE_URL must be set to your hosted PostgreSQL connection string")
         if self.is_production and self.storage_backend == "local":
-            raise ValueError("STORAGE_BACKEND=local is for development; use cloudinary in production")
-        if self.storage_backend == "cloudinary" and not self.cloudinary_api_secret:
-            raise ValueError("STORAGE_BACKEND=cloudinary needs the CLOUDINARY_* variables")
+            raise ValueError("STORAGE_BACKEND=local is for development; use database or cloudinary in production")
+        if self.storage_backend == "cloudinary":
+            names = ("cloudinary_cloud_name", "cloudinary_api_key", "cloudinary_api_secret")
+            if missing := [n.upper() for n in names if not getattr(self, n)]:
+                raise ValueError(f"STORAGE_BACKEND=cloudinary also needs {', '.join(missing)}")
         return self
 
     @property

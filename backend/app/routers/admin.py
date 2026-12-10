@@ -275,7 +275,7 @@ def system(db: Db):
                 s.anthropic_model, "ANTHROPIC_API_KEY"),
             row("fal.ai", "Virtual try-on and outfit pictures", s.fal_configured,
                 f"{s.fal_tryon_model}, {s.fal_image_model}", "FAL_KEY"),
-            row("Cloudinary", "Private image storage", s.storage_backend == "cloudinary",
+            row("Image storage", "Private photos", s.storage_backend != "local",
                 f"Storing in: {s.storage_backend}", "STORAGE_BACKEND, CLOUDINARY_*"),
             row("Razorpay", "Paid plans", s.payments_configured,
                 "Webhook secret set" if s.razorpay_webhook_secret else "Webhook secret not set", "RAZORPAY_*"),

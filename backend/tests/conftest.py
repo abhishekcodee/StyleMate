@@ -4,7 +4,7 @@ import os
 import tempfile
 
 os.environ.update(
-    ENVIRONMENT="test", JWT_SECRET="test-secret-" + "x" * 40, STORAGE_BACKEND="local",
+    ENVIRONMENT="test", JWT_SECRET="test-secret-" + "x" * 40, STORAGE_BACKEND=os.environ.get("TEST_STORAGE_BACKEND", "local"),
     LOCAL_STORAGE_DIR=tempfile.mkdtemp(prefix="stylemate-test-"),
     DATABASE_URL=os.environ.get(
         "TEST_DATABASE_URL", "postgresql+psycopg://stylemate:stylemate@localhost:5433/stylemate_test"),

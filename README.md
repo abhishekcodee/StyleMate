@@ -67,7 +67,7 @@ Everything goes in `backend/.env` (or the Render dashboard). Restart the API aft
 | --- | --- | --- | --- |
 | [Claude](https://platform.claude.com) | `ANTHROPIC_API_KEY` | Photo analysis, AI outfits, clothes tagging, assistant, style report | Color-rule outfit matching from the wardrobe still works |
 | [fal.ai](https://fal.ai) | `FAL_KEY` | Virtual try-on, outfit pictures | Setup screen on the try-on page |
-| [Cloudinary](https://cloudinary.com) | `STORAGE_BACKEND=cloudinary`, `CLOUDINARY_*` | Private image storage | Local folder in development. Required in production |
+| [Cloudinary](https://cloudinary.com), optional | `STORAGE_BACKEND=cloudinary`, `CLOUDINARY_*` | Private image storage for larger sites | Photos are kept in the database (`STORAGE_BACKEND=database`), or a local folder in development |
 | [Razorpay](https://razorpay.com) | `RAZORPAY_*` | Paid plans | Plans are shown but can't be bought |
 | SMTP | `SMTP_*`, `EMAIL_FROM` | Password reset emails | In development the link prints in the API terminal. In production no email is sent |
 
@@ -88,10 +88,10 @@ The shop is empty until you add real listings under `/admin/products`, one by on
 ## Deploy for free
 
 1. **GitHub.** Push this folder to a repository. `.gitignore` already leaves out keys, images and the local database.
-2. **Neon** (database). Create a project in the Singapore region and copy its connection string.
-3. **Cloudinary** (private photos). Copy the cloud name, API key and API secret.
-4. **Render** (API). New > Blueprint, pick the repository. It reads `render.yaml` and asks for `DATABASE_URL`, the Cloudinary values and `FRONTEND_URL`, which is your final site address without a trailing slash.
-5. **Vercel** (website). Import the repository with **Root Directory** `frontend`. Add `API_URL` = the Render address, such as `https://stylemate-api.onrender.com`. It is read during the build, so redeploy after changing it.
+2. **Vercel** (website). Import the repository with **Root Directory** `frontend`.
+3. **Database.** In the Vercel project, open Storage and create a Neon Postgres database on the free plan, in Singapore. Copy its `DATABASE_URL`.
+4. **Render** (API). New > Blueprint, pick the repository. It reads `render.yaml` and asks for `DATABASE_URL` and `FRONTEND_URL`, which is your site address without a trailing slash.
+5. **Connect them.** In Vercel, add `API_URL` = the address Render shows for the service. Copy it exactly: Render may add letters to the name. Then redeploy, because it is read during the build.
 6. **Admin.** Register on the live site. Then, in your own PowerShell window, with the Neon connection string:
 
 ```powershell
@@ -102,6 +102,7 @@ cd C:\swagStyle\backend; $env:DATABASE_URL = "PASTE_NEON_STRING"; .venv\Scripts\
 
 - **The API sleeps after 15 minutes without visitors.** The next visit waits about a minute.
 - **Expired photos are deleted while the API is awake**, on start and then every hour. If nobody visits, deletion waits for the next visit. For exact timing, run `python -m app.cli purge` daily on a paid cron job.
+- **The free database holds 1 GB, photos included.** Switch to Cloudinary when it fills up. Existing photos are not moved for you.
 - **Email must use port 2525.** Render's free plan blocks 25, 465 and 587. Pick an email service that offers 2525 and set `SMTP_PORT=2525`.
 - **Vercel's free plan is for personal, non-commercial use.** Move to a paid plan before charging customers.
 

@@ -18,10 +18,7 @@ services:
       - { key: JWT_SECRET, generateValue: true }
       - { key: FRONTEND_URL, sync: false }
       - { key: TRUSTED_PROXY_HOPS, value: "2" } # see README, "After the first deploy"
-      - { key: STORAGE_BACKEND, value: cloudinary }
-      - { key: CLOUDINARY_CLOUD_NAME, sync: false }
-      - { key: CLOUDINARY_API_KEY, sync: false }
-      - { key: CLOUDINARY_API_SECRET, sync: false }
+      - { key: STORAGE_BACKEND, value: database } # or cloudinary, with the CLOUDINARY_* values
       # Add these later under Environment to turn the features on:
       # ANTHROPIC_API_KEY, FAL_KEY, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET,
       # SMTP_HOST, SMTP_PORT (2525 on the free plan), SMTP_USER, SMTP_PASSWORD, EMAIL_FROM

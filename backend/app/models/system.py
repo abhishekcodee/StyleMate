@@ -63,3 +63,12 @@ class Testimonial(IdMixin, TimestampMixin, Base):
     display_name: Mapped[str] = mapped_column(String(80))
     quote: Mapped[str] = mapped_column(String(400))
     approved: Mapped[bool] = mapped_column(default=False, server_default="false", index=True)
+
+
+class StoredImage(Base):
+    """Used when STORAGE_BACKEND=database."""
+
+    __tablename__ = "stored_images"
+    key: Mapped[str] = mapped_column(String(200), primary_key=True)
+    data: Mapped[bytes]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())

@@ -2,10 +2,11 @@ import io
 from datetime import UTC, datetime, timedelta
 
 from PIL import Image
-from sqlalchemy import update
+from sqlalchemy import func, select, update
 
 from app.core.db import SessionLocal
-from app.models import UploadedPhoto
+from app.models import StoredImage, UploadedPhoto
+from app.services import storage
 from app.services.retention import purge_expired
 from tests.conftest import CHINOS, ITEM, jpeg, upload
 
@@ -142,3 +143,16 @@ def test_admin_manages_users_plans_and_content(member, anon):
     assert blocked.status_code == 403 and anon.get("/api/site").json()["notice"] == "Hi"
     admin.patch(f"/api/admin/users/{c.user_id}", json={"is_active": False})
     assert c.get("/api/me").status_code == 401
+
+
+def test_images_can_live_in_the_database(member, monkeypatch):
+    monkeypatch.setattr(storage, "_storage", storage.DatabaseStorage())
+    owner, other = member(), member("ravi@example.com")
+    photo = upload(owner)
+    with SessionLocal() as db:
+        assert db.scalar(select(func.count()).select_from(StoredImage)) == 1
+    assert owner.get(f"/api/photos/{photo}/image").content[:2] == b"\xff\xd8"
+    assert other.get(f"/api/photos/{photo}/image").status_code == 404
+    assert owner.delete(f"/api/photos/{photo}").status_code == 200
+    with SessionLocal() as db:
+        assert db.scalar(select(func.count()).select_from(StoredImage)) == 0

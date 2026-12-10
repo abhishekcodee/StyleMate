@@ -1,5 +1,12 @@
 import re
 
+import pytest
+from sqlalchemy import select
+
+from app.core.db import SessionLocal
+from app.core.errors import NotFound
+from app.models import UploadedPhoto
+from app.services.storage import get_storage
 from tests.conftest import ITEM, PASSWORD, jpeg, new_client, upload
 
 
@@ -78,17 +85,16 @@ def test_members_cannot_reach_each_other(member):
 
 
 def test_delete_account_removes_files_and_rows(member, anon):
-    from pathlib import Path
-
-    from app.core.config import get_settings
     c = member()
     upload(c)
-    folder = Path(get_settings().local_storage_dir) / c.user_id
-    assert list(folder.rglob("*.jpg"))
+    with SessionLocal() as db:
+        key = db.scalar(select(UploadedPhoto.storage_key))
+    assert get_storage().get(key)
     assert c.request("DELETE", "/api/me", json={"password": "wrong"}).status_code == 400
-    assert list(folder.rglob("*.jpg"))
+    assert get_storage().get(key)
     assert c.request("DELETE", "/api/me", json={"password": PASSWORD}).status_code == 200
-    assert not list(folder.rglob("*.jpg"))
+    with pytest.raises(NotFound):
+        get_storage().get(key)
     assert anon.post("/api/auth/login", json={"email": "asha@example.com", "password": PASSWORD}).status_code == 401
 
 

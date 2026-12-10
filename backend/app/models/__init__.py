@@ -23,12 +23,12 @@ from app.models.style import (
     VirtualTryOn,
     WardrobeItem,
 )
-from app.models.system import ErrorLog, FashionCategory, SiteContent, Testimonial, UsageLog
+from app.models.system import ErrorLog, FashionCategory, SiteContent, StoredImage, Testimonial, UsageLog
 
 __all__ = [
     "AdminUser", "AuthSession", "Base", "ChatConversation", "ChatMessage", "ColorPalette", "ConsentRecord",
     "ErrorLog", "FashionCategory", "Notification", "Outfit", "OutfitRecommendation", "PasswordResetToken",
-    "Payment", "Plan", "Product", "SavedOutfit", "SiteContent", "StyleAnalysis", "StyleReport", "Subscription",
-    "Testimonial", "UploadedPhoto", "UsageLog", "User", "UserPreferences", "UserProfile", "VirtualTryOn",
+    "Payment", "Plan", "Product", "SavedOutfit", "SiteContent", "StoredImage", "StyleAnalysis", "StyleReport",
+    "Subscription", "Testimonial", "UploadedPhoto", "UsageLog", "User", "UserPreferences", "UserProfile", "VirtualTryOn",
     "WardrobeItem",
 ]
