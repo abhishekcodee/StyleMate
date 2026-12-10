@@ -145,7 +145,7 @@ def test_chat_is_paid_and_keeps_history(member, claude):
 def test_wardrobe_tagging_pairing_and_report(member, claude):
     c = member(plan="premium")
     claude.reply({"is_clothing": True, "name": "Navy shirt", "category": "shirts", "garment_type": "shirt",
-                  "color": SW, "pattern": "solid"})
+                  "color": SW, "other_colors": [], "pattern": "solid"})
     tag = c.post("/api/wardrobe/identify", files={"file": ("a.jpg", jpeg(), "image/jpeg")}).json()
     assert tag["category"] == "shirts"
     item = c.post("/api/wardrobe", json=ITEM).json()["id"]

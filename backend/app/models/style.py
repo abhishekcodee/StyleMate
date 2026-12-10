@@ -93,6 +93,19 @@ class Outfit(IdMixin, Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     recommendation: Mapped[OutfitRecommendation] = relationship(back_populates="outfits")
+    # The owned pieces in this look, as real foreign keys; details["pieces"] keeps the display copy.
+    links: Mapped[list["OutfitItem"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
+
+
+class OutfitItem(Base):
+    """Joins an outfit to the wardrobe items it uses. Deleting either side removes the link."""
+
+    __tablename__ = "outfit_items"
+
+    outfit_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("outfits.id", ondelete="CASCADE"), primary_key=True)
+    wardrobe_item_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("wardrobe_items.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
 
 
 class SavedOutfit(IdMixin, TimestampMixin, Base):
@@ -120,7 +133,23 @@ class WardrobeItem(IdMixin, TimestampMixin, Base):
     brand: Mapped[str | None] = mapped_column(String(80))
     notes: Mapped[str | None] = mapped_column(String(500))
     image_key: Mapped[str | None] = mapped_column(String(255))
+    other_colors: Mapped[list] = mapped_column(default=list, server_default="[]")  # [{name, hex}] besides the main one
     matches: Mapped[dict | None]  # AI pairing suggestions for this piece
+
+
+class WardrobeAnalysis(IdMixin, Base):
+    """One "Analyse my entire wardrobe" run. The inventory is counted from the database; insights may be AI."""
+
+    __tablename__ = "wardrobe_analyses"
+    __table_args__ = (Index("ix_wardrobe_analyses_user_created", "user_id", "created_at"),)
+
+    user_id: Mapped[uuid.UUID] = user_fk()
+    source: Mapped[str] = mapped_column(String(20))  # ai | rules
+    item_count: Mapped[int]
+    inventory: Mapped[dict]
+    insights: Mapped[dict | None]
+    model: Mapped[str | None] = mapped_column(String(80))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
 class VirtualTryOn(IdMixin, TimestampMixin, Base):

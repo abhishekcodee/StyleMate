@@ -194,6 +194,7 @@ class WardrobeIn(BaseModel):
     pattern: Text(60) | None = None
     brand: Text(80) | None = None
     notes: Text(500) | None = None
+    other_colors: Annotated[list[SwatchIn], Field(max_length=4)] = []
 
 
 class WardrobeOut(Out):
@@ -206,10 +207,38 @@ class WardrobeOut(Out):
     pattern: str | None
     brand: str | None
     notes: str | None
+    other_colors: list
+    color_family: str | None
+    families: list[str] = []
     has_image: bool
     matches: dict | None
     created_at: datetime
     updated_at: datetime
+
+
+class ClosetIn(BaseModel):
+    occasion: Text(80) | None = None
+    style: Text(80) | None = None
+    count: int = Field(4, ge=1, le=6)
+    use_ai: bool = False
+
+
+class AnotherIn(BaseModel):
+    use_ai: bool = False
+
+
+class WardrobeAnalysisIn(BaseModel):
+    use_ai: bool = False
+
+
+class WardrobeAnalysisOut(Out):
+    id: uuid.UUID
+    source: str
+    item_count: int
+    inventory: dict
+    insights: dict | None
+    created_at: datetime
+    stale: bool = False
 
 
 class TryOnOut(Out):

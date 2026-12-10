@@ -68,7 +68,7 @@ export default function Today() {
         <div>
           <h2 className="mb-5 text-3xl">Your rooms</h2>
           <ul className="divide-y divide-line border-y border-line">
-            {[["Wardrobe", "/app/wardrobe", `${counts.wardrobe} ${counts.wardrobe === 1 ? "piece" : "pieces"}`], ["Saved looks", "/app/saved", String(counts.saved)], ["Virtual try-on", "/app/try-on", site?.features.tryon ? "Open" : "Not connected yet"], ["Assistant", "/app/assistant", site?.features.ai ? "Ask a question" : "Not connected yet"], ["Shop", "/app/shop", "By budget and palette"]].map(([l, h, n]) => (
+            {[["My Wardrobe", "/app/wardrobe", `${counts.wardrobe} ${counts.wardrobe === 1 ? "piece" : "pieces"}`], ["Wardrobe outfits", "/app/wardrobe?tab=outfits", "From clothes you own"], ["Saved looks", "/app/saved", String(counts.saved)], ["Virtual try-on", "/app/try-on", site?.features.tryon ? "Open" : "Not connected yet"], ["Assistant", "/app/assistant", site?.features.ai ? "Ask a question" : "Not connected yet"], ["Shop", "/app/shop", "By budget and palette"]].map(([l, h, n]) => (
               <li key={h}><Link href={h} className="flex items-baseline justify-between gap-4 py-3.5 hover:text-ink"><span className="font-display text-2xl text-ink">{l}</span><span className="text-smoke">{n}</span></Link></li>
             ))}
           </ul>

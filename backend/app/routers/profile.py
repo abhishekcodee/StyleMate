@@ -10,7 +10,7 @@ from app.core.ratelimit import check_limit
 from app.core.security import COOKIE_NAME, verify_password
 from app.models import (
     ColorPalette, ConsentRecord, Notification, OutfitRecommendation, SavedOutfit, StyleAnalysis, StyleReport,
-    Testimonial, UploadedPhoto, UsageLog, User, WardrobeItem,
+    Testimonial, UploadedPhoto, UsageLog, User, WardrobeAnalysis, WardrobeItem,
 )
 from app.schemas.api import DeleteAccountIn, Ok, PrivacyIn, ProfileIn, TestimonialIn
 from app.services.context import describe
@@ -99,6 +99,7 @@ def export_data(user: CurrentUser, db: Db):
         "reports": rows(StyleReport, "created_at", "content"),
         "palettes": rows(ColorPalette, "name", "colors", "created_at"),
         "wardrobe": [describe(i) for i in db.scalars(select(WardrobeItem).where(WardrobeItem.user_id == user.id))],
+        "wardrobe_analyses": rows(WardrobeAnalysis, "created_at", "source", "inventory", "insights"),
         "outfits": [
             {"occasion": r.occasion, "created_at": r.created_at,
              "outfits": [{"title": o.title, "details": o.details} for o in r.outfits]}

@@ -3,6 +3,7 @@ import colorsys
 from itertools import product
 
 from app.models import WardrobeItem
+from app.services.garments import kind_of
 
 
 def _p(*pairs: str) -> list[dict]:
@@ -67,13 +68,44 @@ GUIDE = [
     },
 ]
 
-TOPS = {"shirts", "tshirts"}
-BOTTOMS = {"jeans", "trousers"}
+# The same named fabric colors the wardrobe form offers; used to group any hex into a family for filtering.
+FAMILIES = {
+    "Black": "#1b1b1c", "White": "#f8f8f5", "Grey": "#8d8f92", "Navy": "#1f2d4d", "Blue": "#3f6fb0",
+    "Teal": "#1f6a6c", "Green": "#2f6b48", "Olive": "#6b6a34", "Beige": "#d8c4a0", "Brown": "#6b4228",
+    "Mustard": "#c8932b", "Orange": "#d2662a", "Red": "#b3202c", "Maroon": "#641e2c", "Pink": "#dd8ea3",
+    "Purple": "#5e3f83",
+}
 
 
 def _hls(hex_color: str) -> tuple[float, float, float]:
     r, g, b = (int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5))
     return colorsys.rgb_to_hls(r, g, b)
+
+
+def _rgb(hex_color: str) -> tuple[int, int, int]:
+    return tuple(int(hex_color[i:i + 2], 16) for i in (1, 3, 5))  # type: ignore[return-value]
+
+
+def distance(a: str, b: str) -> float:
+    """Perceptually weighted RGB distance ("redmean"), 0 to about 765."""
+    (r1, g1, b1), (r2, g2, b2) = _rgb(a), _rgb(b)
+    rm = (r1 + r2) / 2
+    return ((2 + rm / 256) * (r1 - r2) ** 2 + 4 * (g1 - g2) ** 2 + (2 + (255 - rm) / 256) * (b1 - b2) ** 2) ** 0.5
+
+
+def similarity(a: str, b: str) -> int:
+    """100 for the same color, falling to 0 for very different ones."""
+    return max(0, round(100 - distance(a, b) / 3))
+
+
+def family(hex_color: str | None) -> str | None:
+    """The nearest named fabric color, e.g. '#2a3b5f' -> 'Navy'."""
+    if not hex_color:
+        return None
+    _, l, s = _hls(hex_color)
+    if s < 0.12 or l < 0.08 or l > 0.94:  # greys are decided by lightness alone
+        return "Black" if l < 0.2 else "White" if l > 0.85 else "Grey"
+    return min(FAMILIES, key=lambda name: distance(hex_color, FAMILIES[name]))
 
 
 def is_neutral(hex_color: str) -> bool:
@@ -104,11 +136,11 @@ def harmony(a: str, b: str) -> tuple[int, str]:
 def quick_match(items: list[WardrobeItem], count: int = 3) -> list[dict]:
     """Pairs owned tops, bottoms and shoes by color theory. No model involved."""
     colored = [i for i in items if i.color_hex]
-    tops = [i for i in colored if i.category in TOPS]
-    bottoms = [i for i in colored if i.category in BOTTOMS]
-    shoes = [i for i in colored if i.category == "shoes"]
-    extras = [next((i for i in colored if i.category == c), None) for c in ("jackets", "watches")]
-    extras += [i for i in colored if i.garment_type == "belt"][:1]
+    tops = [i for i in colored if kind_of(i) == "top"]
+    bottoms = [i for i in colored if kind_of(i) == "bottom"]
+    shoes = [i for i in colored if kind_of(i) == "footwear"]
+    extras = [next((i for i in colored if kind_of(i) == k), None) for k in ("outerwear", "watch")]
+    extras += [i for i in colored if kind_of(i) == "belt"][:1]
 
     ranked = sorted(
         ((*harmony(t.color_hex, b.color_hex), t, b) for t, b in product(tops, bottoms)), key=lambda x: -x[0]

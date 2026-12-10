@@ -77,6 +77,25 @@ The model is `claude-opus-5-5`. If it declines a request, Anthropic's server-sid
 
 **Razorpay**: add a webhook to `https://YOUR-SITE/api/billing/webhook` with the same secret as `RAZORPAY_WEBHOOK_SECRET`, for the `payment.captured` event. Start with test keys. A plan starts only after the server has verified the payment. Payments cover 30 days and don't renew by themselves.
 
+## My Wardrobe
+
+`/app/wardrobe` holds every piece a member uploads, in 15 categories, until they delete it. Five tabs:
+
+| Tab | What it does | Without AI (every plan) | With AI (plans with `wardrobe_ai`) |
+| --- | --- | --- | --- |
+| My clothes | Add (upload or camera), edit, delete, search, filter by category and color, sort | Manual details | Claude fills in category, type, main and other visible colors; the member checks them before saving |
+| Analyse wardrobe | Counts, colors, styles, possible combinations, most versatile pieces, missing essentials | Counted from the records | Adds a written read of style, colors, versatile and hard-to-pair pieces |
+| Outfit combinations | Complete looks from owned items only, with a match score | Color and style rules | Claude chooses; any reference to an item that doesn't exist is dropped |
+| Match a photo | Compares a reference photo with the wardrobe, by slot, plus the closest complete looks | The photo's main colors | Claude reads the garment or outfit |
+| Saved outfits | Wardrobe looks the member saved | | |
+
+- **Only owned items.** Looks are stored as real wardrobe rows, linked in `outfit_items`. Missing pieces are listed separately as suggestions to buy, never in a look.
+- **Match score** (0 to 100) is calculated by the app the same way for rules and AI looks: color harmony 45, style consistency 25, completeness 20, accessory coordination 10. Each look shows the breakdown.
+- **Deleting an item** removes only that item and its photo. Saved looks that used it say "No longer in your wardrobe", and no new look can use it.
+- **Regenerating** skips combinations already suggested while there are new ones. "Try another combination" adds one more to the same set.
+- Reference photos for matching are not stored; only what was read from them is.
+- Wardrobe photos are not subject to photo retention. In production they need Cloudinary, as Render's free disk is wiped on every deploy.
+
 ## Products
 
 The shop is empty until you add real listings under `/admin/products`, one by one, by CSV, or from an affiliate feed (`PRODUCT_FEED_URL`).

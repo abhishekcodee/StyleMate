@@ -9,7 +9,17 @@ from pydantic import BaseModel, ValidationError
 
 from app.core.config import get_settings
 from app.core.errors import AppError, IntegrationUnavailable, ProviderError
-from app.schemas.ai import ChatReply, GarmentTag, LongReport, OutfitSet, Pairings, PhotoAnalysis
+from app.schemas.ai import (
+    ChatReply,
+    ClosetLooks,
+    GarmentTag,
+    LongReport,
+    OutfitSet,
+    Pairings,
+    PhotoAnalysis,
+    PhotoMatch,
+    WardrobeInsights,
+)
 from app.services.images import b64
 
 log = logging.getLogger(__name__)
@@ -168,3 +178,53 @@ def write_report(member: str, meter: dict) -> LongReport:
         f"their budget. Be specific to the data; say where data is missing.\n\n{member}",
         meter,
     )
+
+
+OWNED_ONLY = """Use ONLY the items in member_data.wardrobe, referring to each by its W-number. Never invent, rename or
+assume an item that is not listed there, even a basic one. When something essential is missing, say so in the
+missing fields as a suggestion to buy; never put it in item_refs or ref."""
+
+
+def closet_looks(member: str, brief: str, count: int, avoid: str, meter: dict) -> ClosetLooks:
+    result = ask(
+        ClosetLooks,
+        f"Create {count} clearly different complete outfits from this member's own wardrobe.\n{OWNED_ONLY}\n"
+        "Each look needs a top or one-piece, a bottom unless it is a one-piece, owned footwear if there is any, and "
+        "the owned accessories that help (watch, belt, sunglasses and so on). Mix occasions unless one is given, "
+        "and use as many different owned pieces across the looks as makes sense. For each look explain why the "
+        "pieces match, why the colors work together, which occasions suit it and what makes it stylish, and give "
+        f"swaps that use other owned items.\n{avoid}\n\n{brief}\n\n{member}",
+        meter,
+    )
+    if not result.looks:
+        raise ProviderError("The AI stylist's answer came back incomplete. Try again.")
+    return result
+
+
+def wardrobe_insights(member: str, counted: str, meter: dict) -> WardrobeInsights:
+    return ask(
+        WardrobeInsights,
+        "Analyse this member's entire wardrobe: the styles it covers, how its colors work together, which pieces "
+        f"are most versatile, which are hard to pair, and the few purchases that would add the most outfits.\n"
+        f"{OWNED_ONLY}\nThe counts below were made by the app from their records and are exact.\n{counted}\n\n"
+        f"{member}",
+        meter,
+    )
+
+
+def match_photo(photo: bytes, member: str, brief: str, meter: dict) -> PhotoMatch:
+    result = ask(
+        PhotoMatch,
+        [_image(photo), {"type": "text", "text":
+            "The member uploaded this reference photo: a single garment, shoes, an accessory, or a whole outfit or "
+            "fashion inspiration. Describe only the clothing; ignore any person's identity or body. Then match it "
+            "against their wardrobe: owned items that look like pieces in the photo; the best owned items by slot "
+            "to wear with it (if it is a shirt, which pants, shoes, watch and accessories; if it is pants, which "
+            "shirts and so on); and 1 to 3 complete looks from owned items that come closest to the photo. If it "
+            f"is a full outfit, recreate it as closely as the wardrobe allows.\n{OWNED_ONLY}\n{brief}\n\n{member}"}],
+        meter,
+    )
+    if not result.reference.is_fashion:
+        raise AppError("No clothing was found in this photo. Use a photo of a garment, shoes or an outfit.",
+                       code="photo_unusable", status=422)
+    return result

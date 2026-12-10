@@ -11,7 +11,7 @@ import { useToast } from "./providers";
 import { Loading, Modal, Problem } from "./ui";
 
 const NAV = [
-  ["Today", "/app"], ["Colors", "/app/colors"], ["Outfits", "/app/outfits"], ["Wardrobe", "/app/wardrobe"],
+  ["Today", "/app"], ["Colors", "/app/colors"], ["Outfits", "/app/outfits"], ["My Wardrobe", "/app/wardrobe"],
   ["Try-on", "/app/try-on"], ["Assistant", "/app/assistant"], ["Shop", "/app/shop"],
 ];
 const MORE = [["Your photo", "/app/photo"], ["Saved looks", "/app/saved"], ["Style report", "/app/report"], ["Plan", "/app/plan"], ["Settings", "/app/settings"]];

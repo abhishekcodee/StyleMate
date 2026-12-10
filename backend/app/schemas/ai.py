@@ -14,7 +14,7 @@ def check_hex(v: str) -> str:
 Hex = Annotated[str, AfterValidator(check_hex), Field(description="#rrggbb")]
 
 GarmentType = Literal[
-    "shirt", "tshirt", "polo", "kurta", "sweatshirt", "sweater", "jacket", "blazer", "waistcoat", "blouse",
+    "shirt", "tshirt", "polo", "kurta", "sweatshirt", "hoodie", "sweater", "jacket", "blazer", "waistcoat", "blouse",
     "dress", "saree", "jeans", "trousers", "chinos", "joggers", "shorts", "skirt", "traditional_bottom",
     "sneakers", "formal_shoes", "loafers", "boots", "sandals", "heels",
     "watch", "belt", "sunglasses", "bracelet", "wallet", "bag", "jewellery", "scarf", "tie", "perfume", "other",
@@ -96,7 +96,10 @@ class OutfitSet(BaseModel):
     outfits: list[OutfitIdea]
 
 
-WardrobeCategory = Literal["shirts", "tshirts", "jeans", "trousers", "shoes", "watches", "jackets", "accessories"]
+WardrobeCategory = Literal[
+    "shirts", "tshirts", "jeans", "trousers", "formal_pants", "jackets", "hoodies", "kurtas", "shoes", "sneakers",
+    "watches", "belts", "sunglasses", "accessories", "other",
+]
 
 
 class GarmentTag(BaseModel):
@@ -104,7 +107,10 @@ class GarmentTag(BaseModel):
     name: str
     category: WardrobeCategory
     garment_type: GarmentType
-    color: Swatch
+    color: Swatch = Field(description="The main color of the item")
+    other_colors: list[Swatch] = Field(
+        description="Up to 3 other clearly visible colors on the item (stripes, print, trim); empty when solid"
+    )
     pattern: str = Field(description="'solid' when there is none")
 
 
@@ -138,3 +144,77 @@ class LongReport(BaseModel):
     summary: str
     sections: list[ReportSection]
     wardrobe_gaps: list[str]
+
+
+# --- My Wardrobe: everything here may only point at owned items, by W-number ---
+class MissingPiece(BaseModel):
+    name: str = Field(description="A specific piece to buy, e.g. 'Brown leather belt'")
+    why: str = Field(description="One sentence on what it would unlock")
+
+
+class RefNote(BaseModel):
+    ref: str = Field(description="W-number of an owned item")
+    why: str
+
+
+class ClosetLook(BaseModel):
+    title: str = Field(description="Under 6 words")
+    style_category: str = Field(description="One to three words, e.g. 'Smart casual'")
+    occasion: str = Field(description="Where to wear it, e.g. 'Office, client lunch'")
+    item_refs: list[str] = Field(
+        description="W-numbers of the owned items worn together: a top or one-piece, a bottom unless one-piece, "
+                    "footwear, and the owned accessories that help. Only W-numbers present in member_data."
+    )
+    why_it_works: str = Field(description="Why these pieces match")
+    color_story: str = Field(description="Why the colors work together")
+    why_stylish: str = Field(description="What makes the combination look put together")
+    alternatives: list[str] = Field(description="Two or three swaps that use other owned items, by name")
+    missing: list[MissingPiece] = Field(description="Pieces they do not own that would finish this look; often empty")
+
+
+class ClosetLooks(BaseModel):
+    looks: list[ClosetLook]
+    missing_essentials: list[MissingPiece] = Field(description="Wardrobe gaps that blocked better looks")
+
+
+class WardrobeInsights(BaseModel):
+    style_identity: str = Field(description="Two or three sentences on the style this wardrobe expresses")
+    color_story: str = Field(description="How the colors owned work together, and what is over- or under-represented")
+    strengths: list[str]
+    versatile: list[RefNote] = Field(description="The 3 to 5 owned pieces that pair with the most other pieces")
+    underused: list[RefNote] = Field(description="Owned pieces that are harder to pair, with how to wear them")
+    matching_tips: list[str] = Field(description="Concrete pairing ideas naming owned pieces")
+    gaps: list[MissingPiece] = Field(description="The few purchases that would add the most new outfits")
+
+
+class ReferencePiece(BaseModel):
+    slot: Slot
+    garment_type: GarmentType
+    color: Swatch
+    detail: str = Field(description="Fit, fabric or pattern, under 12 words")
+
+
+class ReferenceRead(BaseModel):
+    is_fashion: bool = Field(description="False when the photo shows no clothing, shoes or accessories")
+    kind: Literal["single_item", "full_outfit", "other"]
+    summary: str = Field(description="One sentence describing what the photo shows")
+    style: str = Field(description="One to three words, e.g. 'Smart casual'")
+    colors: list[Swatch] = Field(description="The 2 to 4 main clothing colors in the photo")
+    pieces: list[ReferencePiece]
+
+
+class SlotPick(BaseModel):
+    slot: Literal["top", "bottom", "outerwear", "footwear", "watch", "accessory"]
+    ref: str = Field(description="W-number of an owned item")
+    why: str
+
+
+class PhotoMatch(BaseModel):
+    reference: ReferenceRead
+    similar: list[RefNote] = Field(description="Owned items that look like pieces in the photo")
+    picks: list[SlotPick] = Field(
+        description="The best owned items, by slot, to wear with the photographed piece or to recreate the look. "
+                    "Up to 3 per slot, best first."
+    )
+    looks: list[ClosetLook] = Field(description="1 to 3 complete looks from owned items closest to the photo")
+    missing: list[MissingPiece] = Field(description="Pieces they would need to recreate the photo more closely")

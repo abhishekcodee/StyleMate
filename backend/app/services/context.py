@@ -29,7 +29,8 @@ def latest_analysis(db: Session, user_id: uuid.UUID) -> StyleAnalysis | None:
 
 def describe(item: WardrobeItem) -> dict:
     data = {
-        "name": item.name, "type": item.garment_type, "color": item.color_name, "hex": item.color_hex,
+        "name": item.name, "category": item.category, "type": item.garment_type, "color": item.color_name,
+        "hex": item.color_hex, "other_colors": [c.get("name") for c in item.other_colors or []],
         "pattern": item.pattern, "brand": item.brand, "notes": item.notes,
     }
     return {k: v for k, v in data.items() if v}

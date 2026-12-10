@@ -1,4 +1,4 @@
-import useSWR, { type SWRConfiguration } from "swr";
+import useSWR, { mutate as mutateAll, type SWRConfiguration } from "swr";
 import type { Me, Site } from "./types";
 
 export class ApiError extends Error {
@@ -30,6 +30,11 @@ export async function api<T = { ok: boolean }>(path: string, method = "GET", bod
 
 export const useApi = <T>(path: string | null, options?: SWRConfiguration<T, ApiError>) =>
   useSWR<T, ApiError>(path, (p: string) => api<T>(p), options);
+
+/** The whole wardrobe, unfiltered: shared by every component that shows owned pieces. */
+export const ALL_ITEMS = "/wardrobe?q=&category=";
+/** Refreshes every cached wardrobe list after an item is added, edited or deleted. */
+export const reloadWardrobe = () => mutateAll((k) => typeof k === "string" && k.startsWith("/wardrobe"));
 
 export const useMe = () => useApi<Me>("/me");
 export const useSite = () => useApi<Site>("/site", { revalidateOnFocus: false });

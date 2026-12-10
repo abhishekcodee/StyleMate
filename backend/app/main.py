@@ -12,7 +12,9 @@ from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.core.errors import AppError
 from app.models import ErrorLog
-from app.routers import admin, auth, billing, chat, colors, outfits, photos, profile, public, shop, tryon, wardrobe
+from app.routers import (
+    admin, auth, billing, chat, closet, colors, outfits, photos, profile, public, shop, tryon, wardrobe,
+)
 from app.services.retention import purge_expired
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -112,6 +114,7 @@ async def guard(request: Request, call_next):
 
 
 api = APIRouter(prefix="/api")
-for module in (public, auth, profile, photos, colors, outfits, wardrobe, tryon, chat, shop, billing, admin):
+# closet before wardrobe: /wardrobe/analysis must not be read as /wardrobe/{item_id}
+for module in (public, auth, profile, photos, colors, outfits, closet, wardrobe, tryon, chat, shop, billing, admin):
     api.include_router(module.router)
 app.include_router(api)

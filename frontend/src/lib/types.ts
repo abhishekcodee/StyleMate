@@ -48,18 +48,48 @@ export type GuideSeason = {
 export type Piece = {
   slot: "top" | "bottom" | "one_piece" | "outerwear" | "footwear" | "accessory"; garment_type: string; name: string;
   color: Swatch; detail: string; wardrobe_item_id: string | null;
+  kind?: string; category?: string; removed?: boolean;
 };
+export type ScorePart = { label: string; points: number; max: number; why: string };
+export type MissingPiece = { name: string; why: string };
 export type Outfit = {
   id: string; title: string; style_category: string; saved: boolean;
   visual_status: "processing" | "completed" | "failed" | null;
   details: {
     why_it_works: string; occasion_fit: string; recommended_colors: Swatch[]; pieces: Piece[]; alternatives: string[];
     fragrance: string | null; budget_note: string | null;
+    occasion?: string; color_story?: string; why_stylish?: string; missing?: MissingPiece[]; repeat?: boolean;
+    score?: { total: number; max: number; parts: ScorePart[]; method: string };
   };
 };
+export type Source = "ai" | "wardrobe_ai" | "wardrobe_rules" | "chat" | "closet_ai" | "closet_rules" | "photo_ai" | "photo_rules";
+export type MatchGroup = { key: string; label: string; items: { wardrobe_item_id: string; why: string; score?: number }[] };
 export type Recommendation = {
-  id: string; occasion: string; source: "ai" | "wardrobe_ai" | "wardrobe_rules" | "chat"; created_at: string;
+  id: string; occasion: string; source: Source; created_at: string;
   outfits: Outfit[];
+  request: {
+    occasion?: string; style?: string; engine?: "ai" | "rules"; missing?: MissingPiece[]; exhausted?: boolean;
+    reference?: { kind: string; summary: string; style: string; colors: (Swatch & { share?: number })[]; pieces: { slot: string; garment_type: string; color: Swatch; detail: string }[] };
+    groups?: MatchGroup[];
+  };
+};
+export type ItemBrief = { id: string; name: string; color_name: string | null; color_hex: string | null; category: string; garment_type: string; has_image: boolean };
+export type WardrobeAnalysis = {
+  id: string; source: "ai" | "rules"; item_count: number; created_at: string; stale: boolean;
+  inventory: {
+    total: number; summary: string[]; groups: Record<string, ItemBrief[]>;
+    by_category: { category: string; label: string; count: number }[];
+    colors: { family: string; count: number; hex: string | null }[]; neutral_share: number | null;
+    styles: { style: string; count: number; occasions: string }[];
+    combinations: { possible: number; strong: number; checked: number };
+    versatile: (ItemBrief & { looks: number })[]; unpaired: ItemBrief[]; gaps: MissingPiece[];
+    no_color: number; no_photo: number;
+  };
+  insights: {
+    style_identity: string; color_story: string; strengths: string[]; matching_tips: string[]; gaps: MissingPiece[];
+    versatile: { wardrobe_item_id: string; name: string; why: string }[];
+    underused: { wardrobe_item_id: string; name: string; why: string }[];
+  } | null;
 };
 export type SavedOutfit = {
   id: string; note: string | null; created_at: string; occasion: string; source: Recommendation["source"]; outfit: Outfit;
@@ -68,6 +98,7 @@ export type SavedOutfit = {
 export type WardrobeItem = {
   id: string; name: string; category: string; garment_type: string; color_name: string | null; color_hex: string | null;
   pattern: string | null; brand: string | null; notes: string | null; has_image: boolean; updated_at: string;
+  created_at: string; other_colors: Swatch[]; color_family: string | null; families: string[];
   matches: {
     summary: string;
     pairings: { garment_type: string; name: string; color: Swatch; why: string; wardrobe_item_id: string | null }[];

@@ -31,7 +31,7 @@ const D: Record<string, { body: string; lines?: string }> = {
   perfume: { body: "M40 8H60V24H56V34H74C80 34 82 38 82 42V104C82 108 80 110 76 110H24C20 110 18 108 18 104V42C18 38 20 34 26 34H44V24H40Z", lines: "M30 58H70V88H30Z" },
   other: { body: "M50 20C56 20 59 25 56 30L52 36 92 72V82H8V72L48 36", lines: "M50 36V40" },
 };
-const ALIAS: Record<string, string> = { blouse: "tshirt", sweater: "sweatshirt", jeans: "trousers", chinos: "trousers", traditional_bottom: "joggers", formal_shoes: "loafers" };
+const ALIAS: Record<string, string> = { blouse: "tshirt", sweater: "sweatshirt", hoodie: "sweatshirt", jeans: "trousers", chinos: "trousers", traditional_bottom: "joggers", formal_shoes: "loafers" };
 
 export function Garment({ type, hex, className = "" }: { type: string; hex: string; className?: string }) {
   const g = D[ALIAS[type] ?? type] ?? D.other;

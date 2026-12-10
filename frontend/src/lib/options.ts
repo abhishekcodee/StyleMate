@@ -5,18 +5,31 @@ export const BUDGET_RANGE: Record<string, [number?, number?]> = {
   under_500: [undefined, 500], "500_1000": [500, 1000], "1000_2000": [1000, 2000], "2000_5000": [2000, 5000], above_5000: [5000],
 };
 export const WARDROBE = {
-  shirts: "Shirts", tshirts: "T-shirts", jeans: "Jeans", trousers: "Trousers", shoes: "Shoes", watches: "Watches",
-  jackets: "Jackets", accessories: "Accessories",
+  shirts: "Shirts", tshirts: "T-Shirts", jeans: "Jeans", trousers: "Trousers", formal_pants: "Formal Pants",
+  jackets: "Jackets", hoodies: "Hoodies", kurtas: "Kurtas", shoes: "Shoes", sneakers: "Sneakers", watches: "Watches",
+  belts: "Belts", sunglasses: "Sunglasses", accessories: "Accessories", other: "Other Clothing",
 };
 export const GARMENTS: Record<string, Record<string, string>> = {
-  shirts: { shirt: "Shirt", kurta: "Kurta", blouse: "Blouse", dress: "Dress", saree: "Saree" },
+  shirts: { shirt: "Shirt", blouse: "Blouse", dress: "Dress", saree: "Saree" },
   tshirts: { tshirt: "T-shirt", polo: "Polo", sweatshirt: "Sweatshirt", sweater: "Sweater" },
   jeans: { jeans: "Jeans" },
-  trousers: { trousers: "Formal trousers", chinos: "Chinos", joggers: "Joggers", shorts: "Shorts", skirt: "Skirt", traditional_bottom: "Traditional bottoms" },
-  shoes: { sneakers: "Sneakers", formal_shoes: "Formal shoes", loafers: "Loafers", boots: "Boots", sandals: "Sandals", heels: "Heels" },
-  watches: { watch: "Watch" },
+  trousers: { chinos: "Chinos", trousers: "Trousers", joggers: "Joggers", shorts: "Shorts", skirt: "Skirt", traditional_bottom: "Traditional bottoms" },
+  formal_pants: { trousers: "Formal trousers" },
   jackets: { jacket: "Jacket", blazer: "Blazer", waistcoat: "Waistcoat" },
-  accessories: { belt: "Belt", sunglasses: "Sunglasses", bracelet: "Bracelet", wallet: "Wallet", bag: "Bag", jewellery: "Jewellery", scarf: "Scarf", tie: "Tie", perfume: "Perfume", other: "Other" },
+  hoodies: { hoodie: "Hoodie", sweatshirt: "Sweatshirt" },
+  kurtas: { kurta: "Kurta", traditional_bottom: "Pyjama or churidar" },
+  shoes: { formal_shoes: "Formal shoes", loafers: "Loafers", boots: "Boots", sandals: "Sandals", heels: "Heels", sneakers: "Sneakers" },
+  sneakers: { sneakers: "Sneakers" },
+  watches: { watch: "Watch" },
+  belts: { belt: "Belt" },
+  sunglasses: { sunglasses: "Sunglasses" },
+  accessories: { bracelet: "Bracelet", wallet: "Wallet", bag: "Bag", jewellery: "Jewellery", scarf: "Scarf", tie: "Tie", perfume: "Perfume", belt: "Belt", sunglasses: "Sunglasses", other: "Other" },
+  other: { other: "Other", shorts: "Shorts", dress: "Dress", saree: "Saree", sweater: "Sweater", joggers: "Joggers" },
+};
+/** What each kind of piece is called on an outfit board. */
+export const KIND_LABEL: Record<string, string> = {
+  top: "Top", one_piece: "Outfit", outerwear: "Layer", bottom: "Pants", footwear: "Shoes", watch: "Watch",
+  belt: "Belt", sunglasses: "Sunglasses", accessory: "Accessory",
 };
 export const FABRICS = [
   { name: "Black", hex: "#1b1b1c" }, { name: "White", hex: "#f8f8f5" }, { name: "Grey", hex: "#8d8f92" },
@@ -31,6 +44,8 @@ export const ACTIVITY: Record<string, string> = {
   wardrobe_match: "Matched your wardrobe by color", outfit_saved: "Saved a look", analysis: "Had your colors analysed",
   outfits: "Got outfit ideas", chat: "Asked the assistant", wardrobe_ai: "Got wardrobe suggestions",
   tryon: "Tried on an outfit", visual: "Made an outfit picture", report: "Wrote your style report",
+  wardrobe_analysed: "Analysed your wardrobe", wardrobe_combos: "Made outfits from your wardrobe",
+  photo_matched: "Matched a photo to your wardrobe",
 };
 export const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 export const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
