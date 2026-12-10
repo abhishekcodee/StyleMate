@@ -20,9 +20,10 @@ export async function api<T = { ok: boolean }>(path: string, method = "GET", bod
     throw new ApiError("You seem to be offline. Check your connection and try again.", "offline", 0);
   }
   const data = await res.json().catch(() => null);
-  if (!res.ok) {
+  // A sleeping host can answer with its own "starting up" page instead of our JSON.
+  if (!res.ok || res.headers.get("content-type")?.includes("text/html")) {
     const e = data?.error;
-    throw new ApiError(e?.message ?? "The server did not respond. Try again in a moment.", e?.code ?? "unreachable", res.status, e?.service);
+    throw new ApiError(e?.message ?? "The server is not ready yet. Try again in a minute.", e?.code ?? "unreachable", res.status, e?.service);
   }
   return data as T;
 }

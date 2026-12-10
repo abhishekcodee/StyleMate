@@ -1,27 +1,20 @@
-# Render Blueprint: API, database and the daily clean-up job.
+# Render Blueprint for the API, on the free plan.
 # Values marked "sync: false" are asked for in the Render dashboard.
-databases:
-  - name: stylemate-db
-    databaseName: stylemate
-    region: singapore
-    ipAllowList: [] # reachable only from Render services
-
+# The database is on Neon, because Render deletes free databases after about 30 days.
 services:
   - type: web
     name: stylemate-api
     runtime: python
     region: singapore
-    plan: 0.5c-512mb # preDeployCommand needs a paid plan
+    plan: free
     rootDir: backend
     buildCommand: pip install -r requirements.txt
-    preDeployCommand: alembic upgrade head && python -m app.cli seed
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: alembic upgrade head && python -m app.cli seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
       - { key: PYTHON_VERSION, value: 3.15.2 }
       - { key: ENVIRONMENT, value: production }
-      - key: DATABASE_URL
-        fromDatabase: { name: stylemate-db, property: connectionString }
+      - { key: DATABASE_URL, sync: false }
       - { key: JWT_SECRET, generateValue: true }
       - { key: FRONTEND_URL, sync: false }
       - { key: TRUSTED_PROXY_HOPS, value: "2" } # see README, "After the first deploy"
@@ -29,33 +22,6 @@ services:
       - { key: CLOUDINARY_CLOUD_NAME, sync: false }
       - { key: CLOUDINARY_API_KEY, sync: false }
       - { key: CLOUDINARY_API_SECRET, sync: false }
-      - { key: ANTHROPIC_API_KEY, sync: false }
-      - { key: FAL_KEY, sync: false }
-      - { key: RAZORPAY_KEY_ID, sync: false }
-      - { key: RAZORPAY_KEY_SECRET, sync: false }
-      - { key: RAZORPAY_WEBHOOK_SECRET, sync: false }
-      - { key: SMTP_HOST, sync: false }
-      - { key: SMTP_USER, sync: false }
-      - { key: SMTP_PASSWORD, sync: false }
-      - { key: EMAIL_FROM, sync: false }
-
-  # Enforces the photo retention promise. Do not leave this out.
-  - type: cron
-    name: stylemate-purge
-    runtime: python
-    region: singapore
-    plan: 0.5c-512mb
-    rootDir: backend
-    schedule: "30 20 * * *" # 02:00 in India
-    buildCommand: pip install -r requirements.txt
-    startCommand: python -m app.cli purge
-    envVars:
-      - { key: PYTHON_VERSION, value: 3.15.2 }
-      - { key: ENVIRONMENT, value: production }
-      - key: DATABASE_URL
-        fromDatabase: { name: stylemate-db, property: connectionString }
-      - { key: JWT_SECRET, generateValue: true } # required by the settings check, not used here
-      - { key: STORAGE_BACKEND, value: cloudinary }
-      - { key: CLOUDINARY_CLOUD_NAME, sync: false }
-      - { key: CLOUDINARY_API_KEY, sync: false }
-      - { key: CLOUDINARY_API_SECRET, sync: false }
+      # Add these later under Environment to turn the features on:
+      # ANTHROPIC_API_KEY, FAL_KEY, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET,
+      # SMTP_HOST, SMTP_PORT (2525 on the free plan), SMTP_USER, SMTP_PASSWORD, EMAIL_FROM

@@ -9,7 +9,7 @@ An AI fashion stylist: color analysis from a photo, outfits for an occasion, a d
 | `frontend/` | Next.js, TypeScript, Tailwind, Framer Motion |
 | `backend/` | FastAPI, SQLAlchemy, Alembic migrations, tests |
 | `tools/` | PostgreSQL for local development, no system install needed |
-| `render.yaml` | Render setup for the API, database and daily clean-up |
+| `render.yaml` | Render setup for the API |
 
 The browser only talks to the Next.js site, which forwards `/api/*` to FastAPI. That keeps the login cookie first-party and all keys on the server.
 
@@ -85,17 +85,29 @@ The shop is empty until you add real listings under `/admin/products`, one by on
 - Optional: `description,gender,style,color_name,color_hex,sizes` (separate sizes with `|`)
 - Categories use the codes on `/admin/categories`. Links must start with `https`.
 
-## Deploy
+## Deploy for free
 
-1. **GitHub.** Push this folder to a private repository. `.gitignore` already leaves out keys, images and the local database.
-2. **Render.** New > Blueprint, pick the repository. It reads `render.yaml` and asks for the keys. Leave unused services blank. Cloudinary is required. Set `FRONTEND_URL` to your final site address, without a trailing slash. These are paid plans; check the price Render shows.
-3. **Vercel.** Import the repository with **Root Directory** `frontend`. Add `API_URL` = the Render address, such as `https://stylemate-api.onrender.com`. It is read during the build, so redeploy after changing it.
-4. **Admin.** Register on the live site, then run `python -m app.cli make-admin you@example.com` in the Render service's Shell.
+1. **GitHub.** Push this folder to a repository. `.gitignore` already leaves out keys, images and the local database.
+2. **Neon** (database). Create a project in the Singapore region and copy its connection string.
+3. **Cloudinary** (private photos). Copy the cloud name, API key and API secret.
+4. **Render** (API). New > Blueprint, pick the repository. It reads `render.yaml` and asks for `DATABASE_URL`, the Cloudinary values and `FRONTEND_URL`, which is your final site address without a trailing slash.
+5. **Vercel** (website). Import the repository with **Root Directory** `frontend`. Add `API_URL` = the Render address, such as `https://stylemate-api.onrender.com`. It is read during the build, so redeploy after changing it.
+6. **Admin.** Register on the live site. Then, in your own PowerShell window, with the Neon connection string:
+
+```powershell
+cd C:\swagStyle\backend; $env:DATABASE_URL = "PASTE_NEON_STRING"; .venv\Scripts\python -m app.cli make-admin you@example.com; Remove-Item Env:DATABASE_URL
+```
+
+### Limits of the free plans
+
+- **The API sleeps after 15 minutes without visitors.** The next visit waits about a minute.
+- **Expired photos are deleted while the API is awake**, on start and then every hour. If nobody visits, deletion waits for the next visit. For exact timing, run `python -m app.cli purge` daily on a paid cron job.
+- **Email must use port 2525.** Render's free plan blocks 25, 465 and 587. Pick an email service that offers 2525 and set `SMTP_PORT=2525`.
+- **Vercel's free plan is for personal, non-commercial use.** Move to a paid plan before charging customers.
 
 ### After the first deploy
 
 - **Check `TRUSTED_PROXY_HOPS`.** It tells the API which address in `X-Forwarded-For` is the visitor, for rate limits. `2` assumes Vercel and one Render proxy; confirm it against a real request's header. If it is too low, all visitors share one limit.
-- **Run the `stylemate-purge` job once** and check its log. It deletes photos past their retention date.
 - **Several API instances?** Set `RATE_LIMIT_STORAGE` to a Redis address and add `redis` to `requirements.txt`.
 - **Vercel stops forwarded requests after 120 seconds.** Claude calls are capped at 110 for that reason.
 - **Have a lawyer review** `/privacy` and `/terms`, and add your business and contact details.
