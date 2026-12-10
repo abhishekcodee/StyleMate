@@ -16,7 +16,7 @@ services:
       - { key: ENVIRONMENT, value: production }
       - { key: DATABASE_URL, sync: false }
       - { key: JWT_SECRET, generateValue: true }
-      - { key: FRONTEND_URL, sync: false }
+      - { key: FRONTEND_URL, value: "https://style-mate-tau.vercel.app" } # change this if you add a custom domain
       - { key: TRUSTED_PROXY_HOPS, value: "2" } # see README, "After the first deploy"
       - { key: STORAGE_BACKEND, value: database } # or cloudinary, with the CLOUDINARY_* values
       # Add these later under Environment to turn the features on:

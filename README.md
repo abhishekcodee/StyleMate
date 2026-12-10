@@ -90,7 +90,7 @@ The shop is empty until you add real listings under `/admin/products`, one by on
 1. **GitHub.** Push this folder to a repository. `.gitignore` already leaves out keys, images and the local database.
 2. **Vercel** (website). Import the repository with **Root Directory** `frontend`.
 3. **Database.** In the Vercel project, open Storage and create a Neon Postgres database on the free plan, in Singapore. Copy its `DATABASE_URL`.
-4. **Render** (API). New > Blueprint, pick the repository. It reads `render.yaml` and asks for `DATABASE_URL` and `FRONTEND_URL`, which is your site address without a trailing slash.
+4. **Render** (API). New > Blueprint, pick the repository. It reads `render.yaml` and asks for `DATABASE_URL`. First set `FRONTEND_URL` in that file to your site address, without a trailing slash.
 5. **Connect them.** In Vercel, add `API_URL` = the address Render shows for the service. Copy it exactly: Render may add letters to the name. Then redeploy, because it is read during the build.
 6. **Admin.** Register on the live site. Then, in your own PowerShell window, with the Neon connection string:
 
